@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Turbo Tracks Racing</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            background: #1a1a1a; 
+            overflow: hidden; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: none; 
+        }
+        canvas { 
+            display: block; 
+            margin: 0 auto; 
+            background: #333; 
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        #ui-layer {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            pointer-events: none;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div id="ui-layer"><span id="scoreDisplay"></span></div>
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        // Initialize Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.ready();
+
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreDisplay = document.getElementById("scoreDisplay");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Game Configuration
+        let gameState = 'MENU'; // MENU, PLAYING
+        let score = 0;
+        let lane = 1; // 0, 1, 2
+        const numLanes = 3;
+        const laneWidth = canvas.width / numLanes;
+        
+        let obstacles = [];
+        let speed = 5;
+        let diffInc = 0.05;
+        let obstacleChance = 0.02;
+
+        // Menu Buttons
+        const btnW = 220;
+        const btnH = 60;
+        const kidsBtn = { x: (canvas.width - btnW)/2, y: canvas.height/2 - 40, w: btnW, h: btnH, label: "KIDS MODE 🧸" };
+        const adultBtn = { x: (canvas.width - btnW)/2, y: canvas.height/2 + 60, w: btnW, h: btnH, label: "ADULT MODE 🏎️" };
+
+        function drawMenu() {
+            ctx.fillStyle = "#1a1a1a";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Title
+            ctx.fillStyle = "#00D2FF";
+            ctx.font = "bold 40px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("TURBO TRACKS", canvas.width / 2, canvas.height / 4);
+            
+            ctx.fillStyle = "white";
+            ctx.font = "16px Arial";
+            ctx.fillText("Choose your challenge:", canvas.width / 2, canvas.height / 4 + 40);
+
+            // Kids Button
+            ctx.fillStyle = "#4CAF50";
+            roundRect(ctx, kidsBtn.x, kidsBtn.y, kidsBtn.w, kidsBtn.h, 15, true);
+            ctx.fillStyle = "white";
+            ctx.font = "bold 20px Arial";
+            ctx.fillText(kidsBtn.label, canvas.width / 2, kidsBtn.y + 38);
+
+            // Adult Button
+            ctx.fillStyle = "#FF416C";
+            roundRect(ctx, adultBtn.x, adultBtn.y, adultBtn.w, adultBtn.h, 15, true);
+            ctx.fillStyle = "white";
+            ctx.fillText(adultBtn.label, canvas.width / 2, adultBtn.y + 38);
+        }
+
+        function startGame(mode) {
+            gameState = 'PLAYING';
+            score = 0;
+            obstacles = [];
+            lane = 1;
+            if(mode === 'kids') {
+                speed = 4;
+                diffInc = 0.01;
+                obstacleChance = 0.015;
+            } else {
+                speed = 7;
+                diffInc = 0.08;
+                obstacleChance = 0.03;
+            }
+            requestAnimationFrame(gameLoop);
+        }
+
+        function gameLoop() {
+            if (gameState !== 'PLAYING') return;
+
+            // Clear Screen
+            ctx.fillStyle = "#444";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Road Lines
+            ctx.strokeStyle = "rgba(255,255,255,0.5)";
+            ctx.setLineDash([20, 30]);
+            for(let i=1; i<numLanes; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * laneWidth, 0);
+                ctx.lineTo(i * laneWidth, canvas.height);
+                ctx.stroke();
+            }
+
+            // Draw Bike (Player)
+            ctx.fillStyle = "#00D2FF";
+            const player
+  
